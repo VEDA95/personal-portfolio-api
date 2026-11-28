@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: payload
       POSTGRES_DB: payload
     ports:
-      - '5433:5432'
+      - '5432:5432'
     volumes:
       - pgdata-dev:/var/lib/postgresql/data
     healthcheck:
