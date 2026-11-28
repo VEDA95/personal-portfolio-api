@@ -2,13 +2,13 @@
 # Secrets come from .env next to this file (see .env.example).
 services:
   payload:
-    image: docker.5f03.net/stefanscorner-api:latest
-    build: .
-    container_name: stefanscorner_api
+    image: docker.5f03.net/stefanscorner/cms:latest
+    container_name: stefanscorner_cms
     restart: always
     depends_on:
       postgres:
         condition: service_healthy
+
     env_file: .env
     environment:
       TZ: 'America/New_York'
@@ -18,13 +18,13 @@ services:
       PAYLOAD_PUBLIC_SERVER_URL: https://api.stefanscorner.dev
       FRONTEND_ORIGINS: https://stefanscorner.dev
       DATABASE_URL: postgres://${POSTGRES_USER:-payload}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-payload}
+
     volumes:
-      - media:/data/media
+      - /srv/core_data_store/stefanscorner/media:/data/media
+
     networks:
-      core_network_IPSec:
-        aliases:
-          - stefanscornerApi
-      default:
+      - core_network_IPSec
+      - default
 
   postgres:
     image: postgres:17-alpine
@@ -34,18 +34,17 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-payload}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-payload}
+
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - /srv/data_core/stefanscorner/postgres:/var/lib/postgresql/data
+
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-payload}']
       interval: 5s
       retries: 10
+
     networks:
       - default
-
-volumes:
-  media:
-  pgdata:
 
 networks:
   core_network_IPSec:
