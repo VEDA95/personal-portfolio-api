@@ -1,0 +1,11 @@
+node_modules
+.next
+media
+legacy
+tests
+test-results
+playwright-report
+.env
+.env.*
+!.env.example
+.git

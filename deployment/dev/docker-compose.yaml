@@ -1,0 +1,22 @@
+# Local development database. Run Payload itself with `pnpm dev` (http://localhost:3001).
+#   docker compose -f docker-compose.dev.yaml up -d
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: portfolio-payload-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: payload
+      POSTGRES_DB: payload
+    ports:
+      - '5433:5432'
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U payload']
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata-dev:
