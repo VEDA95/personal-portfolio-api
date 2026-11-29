@@ -159,8 +159,24 @@ const callbackEndpoint: Endpoint = {
       })
       claims = (tokens.claims() ?? {}) as Record<string, unknown>
       idToken = tokens.id_token
+
+      // By default Zitadel keeps profile/email (and role) claims out of the ID token and serves
+      // them from the userinfo endpoint. Fetch them there when the ID token doesn't have them.
+      const sub = typeof claims.sub === 'string' ? claims.sub : null
+      const missingProfile = typeof claims.email !== 'string'
+      const missingRoles = extractZitadelRoles(claims, settings.projectId).length === 0
+      if (sub && (missingProfile || missingRoles)) {
+        const userInfo = (await oidc.fetchUserInfo(config, tokens.access_token, sub)) as Record<string, unknown>
+        // ID token claims win; userinfo only fills the gaps.
+        claims = { ...userInfo, ...claims }
+        if (missingRoles) {
+          for (const [key, value] of Object.entries(userInfo)) {
+            if (key.startsWith('urn:zitadel:iam:org:project:')) claims[key] = value
+          }
+        }
+      }
     } catch (error) {
-      payload.logger.warn({ err: error }, '[auth] Zitadel code exchange failed')
+      payload.logger.warn({ err: error }, '[auth] Zitadel code exchange or userinfo request failed')
       return loginError(settings, 'sso_failed', [clearState])
     }
 

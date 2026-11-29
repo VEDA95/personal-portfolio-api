@@ -58,7 +58,7 @@ The frontend runs on `localhost:3000` and uses `PUBLIC_PAYLOAD_URL=http://localh
      - `https://api.stefanscorner.dev/api/users/oidc/callback`
      - `http://localhost:3001/api/users/oidc/callback` (needs dev mode turned on)
    - **Post logout URIs:** `https://api.stefanscorner.dev/admin/login`, plus the localhost version.
-   - **Token settings:** turn on **User roles inside ID Token** and **User Info inside ID Token**.
+   - **Token settings:** optional. If **User roles inside ID Token** and **User Info inside ID Token** are off, Payload fetches the email, name, and roles from Zitadel's userinfo endpoint instead.
 4. Set `ZITADEL_ISSUER`, `ZITADEL_CLIENT_ID`, and `ZITADEL_PROJECT_ID` (plus the secret if you use one). To use other role keys, set `ZITADEL_ROLE_MAPPING` (e.g. `admins:admin,writers:author`).
 
 ### Break-glass account
